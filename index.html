@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Email Classifier</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            display: flex;
+            background: #0f172a;
+            color: #fff;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: #1e293b;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            color: #38bdf8;
+            margin-bottom: 20px;
+        }
+
+        .sidebar p {
+            color: #94a3b8;
+            margin: 10px 0;
+        }
+
+        /* MAIN */
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            margin-top: 10px;
+        }
+
+        input[type="file"] {
+            margin-top: 10px;
+        }
+
+        button {
+            background: #38bdf8;
+            color: black;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0ea5e9;
+        }
+
+        .summary {
+            display: flex;
+            gap: 20px;
+        }
+
+        .box {
+            flex: 1;
+            background: rgba(255,255,255,0.08);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .spam { color: #f87171; }
+        .ham { color: #4ade80; }
+
+        .type-box {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+        }
+
+        ul {
+            margin-top: 5px;
+            padding-left: 20px;
+        }
+
+        img {
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>📧 AI Classifier</h2>
+    <p>Dashboard</p>
+    <p>Analyze Emails</p>
+    <p>Reports</p>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+    <!-- INPUT -->
+    <div class="card">
+        <h2>Analyze Emails</h2>
+
+        <form action="/predict" method="post" enctype="multipart/form-data">
+            <textarea name="message" rows="5"
+            placeholder="Enter emails OR upload file..."></textarea>
+
+            <input type="file" name="file"><br>
+
+            <button type="submit">🚀 Analyze</button>
+        </form>
+    </div>
+
+    <!-- SUMMARY -->
+    {% if spam_count or ham_count %}
+    <div class="card summary">
+        <div class="box spam">
+            <h3>Spam</h3>
+            <p>{{ spam_count }}</p>
+        </div>
+        <div class="box ham">
+            <h3>Ham</h3>
+            <p>{{ ham_count }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- CHART -->
+    {% if chart %}
+    <div class="card">
+        <h3>Spam vs Ham</h3>
+        <img src="{{ chart }}" width="300">
+    </div>
+    {% endif %}
+
+    <!-- SPAM -->
+    {% if spam_dict %}
+    <div class="card">
+        <h2 class="spam">🚨 Spam Messages</h2>
+
+        {% for type, msgs in spam_dict.items() %}
+        <div class="type-box">
+            <h4>{{ type }}</h4>
+            <ul>
+                {% for m in msgs %}
+                <li>{{ m }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- HAM -->
+    {% if ham_dict %}
+    <div class="card">
+        <h2 class="ham">✅ Ham Messages</h2>
+
+        {% for type, msgs in ham_dict.items() %}
+        <div class="type-box">
+            <h4>{{ type }}</h4>
+            <ul>
+                {% for m in msgs %}
+                <li>{{ m }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
